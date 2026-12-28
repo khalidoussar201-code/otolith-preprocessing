@@ -10,3 +10,11 @@ cfg <- yaml::read_yaml(file.path(root, "config", "analysis_config.yml"))
 res <- run_synthetic_tests(cfg, file.path(root, "results", "reproducibility"))
 stopifnot(all(res$passed))
 cat(sprintf("PASS: %d synthetic geometry/EFD tests\n", nrow(res)))
+
+# With equal, single-class groups each fold should receive the same class counts.
+pop <- rep(c("A", "B"), each = 20L)
+for (seed in 1:20) {
+  assignment <- make_fold_assignment(pop, seq_along(pop), 5L, seed)
+  stopifnot(all(table(pop, assignment$fold) == 4L))
+}
+cat("PASS: grouped splits balance equal-size classes across five folds.\n")

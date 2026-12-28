@@ -9,6 +9,7 @@ parallel_worker_count <- function(cfg) {
   reserve <- suppressWarnings(as.integer(cfg$parallel_reserve_logical_cores %||% 0L))
   if (!is.finite(reserve) || reserve < 0L) reserve <- 0L
   available <- max(1L, as.integer(detected) - reserve)
+  if (requireNamespace("parallelly", quietly = TRUE)) available <- min(available, parallelly::availableCores())
   actual <- min(requested, available)
   list(requested = requested, detected_logical = as.integer(detected), reserved_logical = reserve, used = actual)
 }
@@ -16,8 +17,8 @@ parallel_worker_count <- function(cfg) {
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
 setup_parallel_backend <- function(cfg, label = "pipeline") {
-  if (!requireNamespace("future", quietly = TRUE)) {
-    warning("Package 'future' is unavailable; running sequentially.")
+  if (!requireNamespace("future", quietly = TRUE) || !requireNamespace("future.apply", quietly = TRUE)) {
+    warning("Parallel packages unavailable; running sequentially.")
     return(list(requested = 1L, detected_logical = parallel::detectCores(logical = TRUE), reserved_logical = 0L, used = 1L, backend = "sequential"))
   }
   info <- parallel_worker_count(cfg)

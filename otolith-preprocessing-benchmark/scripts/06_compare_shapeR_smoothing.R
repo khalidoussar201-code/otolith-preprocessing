@@ -102,7 +102,7 @@ shapeR_weighted_smoothing <- function(xy, n_iterations) {
   bootstrap_n <- as.integer(param_num("bootstrap_replicates", cfg$bootstrap_replicates))
   bootstrap_seed <- as.integer(param_num("bootstrap_seed", cfg$bootstrap_seed))
 
-  manifest <- utils::read.csv(manifest_path, stringsAsFactors = FALSE, check.names = FALSE)
+  manifest <- read_manifest(manifest_path, cfg)
   required <- c(cfg$specimen_id_col, cfg$population_col, cfg$group_id_col, cfg$contour_path_col)
   absent <- setdiff(required, names(manifest))
   if (length(absent)) stop("Manifest is missing required columns: ", paste(absent, collapse = ", "))
@@ -115,7 +115,7 @@ shapeR_weighted_smoothing <- function(xy, n_iterations) {
     stop("At least one raw contour path from the manifest is missing; inspect the manifest and contour extraction outputs")
   }
 
-  folds <- utils::read.csv(fold_path, stringsAsFactors = FALSE, check.names = FALSE)
+  folds <- utils::read.csv(fold_path, colClasses = c(specimen_id = "character", group_id = "character"), stringsAsFactors = FALSE, check.names = FALSE)
   fold_required <- c("specimen_id", "repetition", "fold", "group_id")
   fold_absent <- setdiff(fold_required, names(folds))
   if (length(fold_absent)) stop("Saved fold file is missing columns: ", paste(fold_absent, collapse = ", "))
@@ -147,18 +147,10 @@ shapeR_weighted_smoothing <- function(xy, n_iterations) {
   qc_rows <- vector("list", length(ids) * length(levels_n))
   qci <- 0L
 
+  calibrated <- manifest_calibration(manifest, cfg)$enabled
   message("Preparing raw contours with ShapeR-style smoothing levels: ", paste(levels_n, collapse = ", "), " iterations")
   for (i in seq_along(ids)) {
-    raw <- read_xy(manifest[[cfg$contour_path_col]][i])
-    cal_cols <- c(cfg$pixel_size_x_col, cfg$pixel_size_y_col, cfg$calibration_unit_col)
-    calibrated <- FALSE
-    if (all(cal_cols %in% names(manifest))) {
-      px <- suppressWarnings(as.numeric(manifest[[cfg$pixel_size_x_col]][i]))
-      py <- suppressWarnings(as.numeric(manifest[[cfg$pixel_size_y_col]][i]))
-      unit <- as.character(manifest[[cfg$calibration_unit_col]][i])
-      calibrated <- is.finite(px) && px > 0 && is.finite(py) && py > 0 && !is.na(unit) && nzchar(unit)
-      if (calibrated) { raw[, 1L] <- raw[, 1L] * px; raw[, 2L] <- raw[, 2L] * py }
-    }
+    raw <- read_specimen_xy(manifest, i, cfg, calibrated)
     # Match the primary experiment's canonical orientation, phase, point count,
     # and centering before applying the smoothing sensitivity levels.
     can <- canonicalize_contour(clean_open_contour(raw))

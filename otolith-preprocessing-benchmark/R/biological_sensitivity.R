@@ -1,4 +1,4 @@
-# Optional Stage 3: biological covariate sensitivity using the exact primary folds.
+# Optional Stage 5: biological covariate sensitivity using the exact primary folds.
 # Predictive association only; this is not a causal-effects analysis.
 
 bio_parse_numeric <- function(x) {
@@ -72,13 +72,13 @@ fast_weighted_scores <- function(truth, predicted, classes, weights = rep(1, len
 run_biological_sensitivity <- function(root, cfg) {
   outdir <- file.path(root, cfg$output_dir, "sensitivity")
   ensure_dir(outdir)
-  manifest_path <- resolve_path(cfg$input_manifest, root)
+  manifest_path <- resolve_path(cfg$active_analysis_manifest %||% cfg$input_manifest, root)
   fold_path <- file.path(root, cfg$output_dir, "classification", "fold_assignments.csv")
   efd_path <- file.path(root, cfg$output_dir, "descriptors", "efd_descriptors_wide.csv")
   for (p in c(manifest_path, fold_path, efd_path)) if (!file.exists(p)) stop("Required previous-stage output missing: ", p, ". Run input preparation, contour extraction, manifest building, and primary experiment first.")
-  meta <- utils::read.csv(manifest_path, stringsAsFactors = FALSE, check.names = FALSE, na.strings = c("", "NA"))
-  folds <- utils::read.csv(fold_path, stringsAsFactors = FALSE, check.names = FALSE)
-  wide <- utils::read.csv(efd_path, stringsAsFactors = FALSE, check.names = FALSE)
+  meta <- read_manifest(manifest_path, cfg)
+  folds <- utils::read.csv(fold_path, colClasses = c(specimen_id = "character", group_id = "character"), stringsAsFactors = FALSE, check.names = FALSE)
+  wide <- utils::read.csv(efd_path, colClasses = c(specimen_id = "character"), stringsAsFactors = FALSE, check.names = FALSE)
   idcol <- cfg$specimen_id_col; popcol <- cfg$population_col; groupcol <- cfg$group_id_col
   numeric_vars <- unlist(cfg$biological_numeric_predictors, use.names = FALSE)
   categorical_vars <- unlist(cfg$biological_categorical_predictors, use.names = FALSE)
@@ -99,6 +99,9 @@ run_biological_sensitivity <- function(root, cfg) {
   folds <- folds[folds$specimen_id %in% ids, , drop = FALSE]
   wide <- wide[wide$specimen_id %in% ids, , drop = FALSE]
   if (!length(ids)) stop("No specimen IDs overlap between manifest, primary folds, and EFD output")
+  if (anyNA(folds$group_id) || !identical(as.character(folds$group_id),
+      as.character(meta[[groupcol]][match(folds$specimen_id, ids)])))
+    stop("Group IDs differ from the primary fold assignments")
   # All model variants are evaluated on the same specimens and exact saved outer folds.
   variants <- list(efd_only = character(0), efd_plus_all_biology = bio_vars)
   if (isTRUE(cfg$biology_leave_one_covariate_out) && length(bio_vars) > 1L) {

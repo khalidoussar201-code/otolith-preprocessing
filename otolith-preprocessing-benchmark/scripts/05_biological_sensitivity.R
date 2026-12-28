@@ -2,7 +2,6 @@
 # Run after the primary preprocessing/classification analysis:
 # source("scripts/05_biological_sensitivity.R")
 root <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
-source(file.path(root, "R", "parallel_helpers.R"), local = FALSE)
 source(file.path(root, "R", "otolith_pipeline.R"), local = FALSE)
 source(file.path(root, "R", "biological_sensitivity.R"), local = FALSE)
 if (!requireNamespace("yaml", quietly = TRUE) || !requireNamespace("nnet", quietly = TRUE)) stop("Install yaml and nnet first")
