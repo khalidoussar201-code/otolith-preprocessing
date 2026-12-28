@@ -12,9 +12,15 @@ polygon_efd <- function(xy, harmonics = 20L) {
   starts <- c(0, head(cumsum(dt), -1L))
   ends <- cumsum(dt)
   total <- sum(dt)
-  if (!is.finite(total) || total <= 0) stop("EFD requires positive perimeter")
-  out <- matrix(NA_real_, nrow = as.integer(harmonics), ncol = 4L,
-                dimnames = list(NULL, c("a", "b", "c", "d")))
+  if (!is.finite(total) || total <= 0) {
+    stop("EFD requires positive perimeter")
+  }
+  out <- matrix(
+    NA_real_,
+    nrow = as.integer(harmonics),
+    ncol = 4L,
+    dimnames = list(NULL, c("a", "b", "c", "d"))
+  )
   slope_x <- delta[, 1L] / dt
   slope_y <- delta[, 2L] / dt
   for (h in seq_len(as.integer(harmonics))) {
@@ -32,7 +38,9 @@ polygon_efd <- function(xy, harmonics = 20L) {
 efd_wide_row <- function(specimen_id, pipeline, xy, harmonics) {
   z <- polygon_efd(xy, harmonics)
   vals <- as.vector(t(z))
-  nm <- unlist(lapply(seq_len(harmonics), function(h) paste0(c("a", "b", "c", "d"), "_h", sprintf("%02d", h))))
+  nm <- unlist(lapply(seq_len(harmonics), function(h) {
+    paste0(c("a", "b", "c", "d"), "_h", sprintf("%02d", h))
+  }))
   d <- as.data.frame(as.list(vals), check.names = FALSE)
   names(d) <- nm
   d$specimen_id <- specimen_id
@@ -42,8 +50,12 @@ efd_wide_row <- function(specimen_id, pipeline, xy, harmonics) {
 
 efd_long <- function(specimen_id, pipeline, xy, harmonics) {
   z <- polygon_efd(xy, harmonics)
-  data.frame(specimen_id = specimen_id, pipeline = pipeline,
-             harmonic = rep(seq_len(harmonics), each = 4L),
-             coefficient = rep(c("a", "b", "c", "d"), times = harmonics),
-             value = as.vector(t(z)), stringsAsFactors = FALSE)
+  data.frame(
+    specimen_id = specimen_id,
+    pipeline = pipeline,
+    harmonic = rep(seq_len(harmonics), each = 4L),
+    coefficient = rep(c("a", "b", "c", "d"), times = harmonics),
+    value = as.vector(t(z)),
+    stringsAsFactors = FALSE
+  )
 }

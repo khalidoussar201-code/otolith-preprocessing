@@ -1,15 +1,30 @@
 read_manifest <- function(path, cfg) {
-  m <- utils::read.csv(path, colClasses = "character", check.names = FALSE, na.strings = c("", "NA"))
-  if (cfg$group_id_col %in% names(m)) m[[cfg$group_id_col]] <- trimws(m[[cfg$group_id_col]])
+  m <- utils::read.csv(
+    path,
+    colClasses = "character",
+    check.names = FALSE,
+    na.strings = c("", "NA")
+  )
+  if (cfg$group_id_col %in% names(m)) {
+    m[[cfg$group_id_col]] <- trimws(m[[cfg$group_id_col]])
+  }
   m
 }
 
 manifest_calibration <- function(m, cfg) {
-  cols <- c(cfg$pixel_size_x_col, cfg$pixel_size_y_col, cfg$calibration_unit_col)
+  cols <- c(
+    cfg$pixel_size_x_col,
+    cfg$pixel_size_y_col,
+    cfg$calibration_unit_col
+  )
   pixels <- list(enabled = FALSE, unit = "pixels")
-  if (!nrow(m) || length(cols) != 3L || !all(cols %in% names(m))) return(pixels)
+  if (!nrow(m) || length(cols) != 3L || !all(cols %in% names(m))) {
+    return(pixels)
+  }
   units <- unique(trimws(as.character(m[[cols[3L]]])))
-  if (length(units) != 1L || is.na(units) || !nzchar(units)) return(pixels)
+  if (length(units) != 1L || is.na(units) || !nzchar(units)) {
+    return(pixels)
+  }
   for (col in cols[1:2]) {
     sizes <- suppressWarnings(as.numeric(m[[col]]))
     if (any(!is.finite(sizes) | sizes <= 0)) return(pixels)
