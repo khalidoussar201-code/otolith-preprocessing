@@ -1,6 +1,6 @@
 # Software integration test only: artificial rows in a disposable temp directory.
 root <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
-source(file.path(root, "R", "otolith_pipeline.R"), local = FALSE)
+source(file.path(root, "R", "load_benchmark.R"), local = FALSE)
 source(file.path(root, "R", "biological_sensitivity.R"), local = FALSE)
 tmp <- tempfile("otolith-biology-stage-test-"); dir.create(tmp, recursive = TRUE)
 set.seed(741)

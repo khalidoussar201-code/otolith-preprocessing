@@ -20,7 +20,7 @@ if (length(file_arg) && basename(sub("^--file=", "", file_arg[1L])) == "run_prep
   }
   if (is.null(project_root)) stop("Cannot find the project root (config/analysis_config.yml). Open the .Rproj file or run Rscript from the project folder.")
 }
-source(file.path(project_root, "R", "otolith_pipeline.R"), local = FALSE)
+source(file.path(project_root, "R", "load_benchmark.R"), local = FALSE)
 if (!requireNamespace("yaml", quietly = TRUE)) stop("Required package 'yaml' is missing. Install it with install.packages('yaml').")
 if (!requireNamespace("nnet", quietly = TRUE)) stop("Required package 'nnet' is missing. Install it with install.packages('nnet').")
 config_path <- file.path(project_root, "config", "analysis_config.yml")

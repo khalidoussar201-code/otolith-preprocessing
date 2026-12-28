@@ -6,7 +6,7 @@ if (!length(f)) stop("Run with Rscript tests/test_full_pipeline.R from the proje
 script_path <- normalizePath(sub("^--file=", "", f[1L]), mustWork = TRUE)
 root <- dirname(dirname(script_path))
 options(error = function() { traceback(20L); q(status = 1L) })
-source(file.path(root, "R", "otolith_pipeline.R"))
+source(file.path(root, "R", "load_benchmark.R"))
 cfg <- yaml::read_yaml(file.path(root, "config", "analysis_config.yml"))
 tmp <- tempfile("otolith-synthetic-integration-")
 dir.create(tmp, recursive = TRUE)

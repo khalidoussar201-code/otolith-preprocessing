@@ -4,7 +4,7 @@ if (!requireNamespace("EBImage", quietly = TRUE)) stop("Install EBImage first; s
 if (!requireNamespace("future", quietly = TRUE) || !requireNamespace("future.apply", quietly = TRUE)) stop("Install future and future.apply first; see README.md")
 root <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
 cfg <- yaml::read_yaml(file.path(root, "config", "analysis_config.yml"))
-source(file.path(root, "R", "parallel_helpers.R"), local = FALSE)
+source(file.path(root, "R", "support", "parallel.R"), local = FALSE)
 parallel_info <- parallel_worker_count(cfg)
 message(sprintf("[contour extraction] requested=%d, detected logical cores=%d, reserved=%d, workers used=%d",
   parallel_info$requested, parallel_info$detected_logical, parallel_info$reserved_logical, parallel_info$used))
