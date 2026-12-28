@@ -1,40 +1,58 @@
-# Author guide
+# Methods and reporting guide
 
-Start with [the benchmark runner](../R/run_benchmark.R). It reads a reviewed manifest, determines the coordinate units, computes the four representations of each outline, excludes incomplete specimens across all conditions and evaluates the remaining specimens on shared folds.
+Use this guide to trace a reported result from the [reviewed manifest](../working/README.md) to the [output tables](../results/README.md). The [benchmark runner](../R/run_benchmark.R) defines the analysis order. The [module loader](../R/load_benchmark.R) lists the implementation files.
 
-## Find the method behind a result
+## Study design
 
-| Research question | Implementation | Evidence to inspect under the output directory |
-| --- | --- | --- |
-| Which specimens entered the experiment? | [Input preparation](../R/inputs/prepare_inputs.R), [manifest assembly](../R/inputs/build_manifest.R) | `data_quality/master_specimen_metadata.csv` and `data_quality/exclusion_log.csv` |
-| How was the image segmented? | [Extraction settings](../R/extraction/settings.R), [single-image workflow](../R/extraction/process_image.R) | Review the separate extraction batch under `working/extraction_project/Results/Contours/` |
-| Were physical units available? | [Calibration decision](../R/inputs/manifest.R) | `data_quality/dataset_inventory.csv` |
-| How did smoothing and scale change the contour? | [Alignment and preprocessing](../R/contours/preprocess.R), [geometry](../R/contours/geometry.R) | `quality_control/contour_quality_control.csv` |
-| How were features calculated? | [Fourier descriptors](../R/contours/fourier_descriptors.R), [feature assembly](../R/contours/build_features.R) | `descriptors/efd_descriptors_wide.csv` |
-| Which specimens were held out together? | [Grouped folds](../R/validation/grouped_folds.R), [cross-validation](../R/validation/cross_validation.R) | `classification/fold_assignments.csv` |
-| How were scores and intervals calculated? | [Classifier](../R/validation/multinomial_model.R), [metrics](../R/validation/metrics.R), [paired bootstrap](../R/validation/compare_conditions.R) | `classification/paired_pipeline_comparisons.csv` |
-| Did biological variables improve prediction? | [Encoding](../R/biology/encode_covariates.R), [model comparisons](../R/biology/compare_models.R) | `sensitivity/biology_increment_group_bootstrap.csv` |
-| Did stronger smoothing help? | [Iteration grid](../R/smoothing/build_features.R), [paired comparisons](../R/smoothing/compare_iterations.R) | `smoothing_sensitivity/paired_comparisons_vs_no_smoothing.csv` |
+Define the target population and the unit that must be unseen at prediction time. Images from one fish share a group for a new-fish evaluation. Use a haul or survey identifier when the question concerns transfer to a new sampling event. Report the number of groups per class alongside specimen counts.
 
-## Read and change the code
+Stage 04 retains a common specimen set across the four conditions. A specimen that fails one transformation is excluded from every condition. Reconcile the linkage reports, manual decisions and exclusion log before computing retention rates.
 
-[The loader](../R/load_benchmark.R) lists the benchmark modules explicitly. The extractor runs in its own environment because its geometry functions use different conventions. Keep stage scripts small and add reusable functions to the relevant module.
+## Geometry and scale
 
-For an interactive check, open the root RStudio project and run the following code. The synthetic test writes only to the R session's temporary directory.
+[Calibration](../R/inputs/manifest.R) multiplies each coordinate by its axis-specific physical pixel size when every input row under consideration has valid positive sizes and a common nonempty unit. Otherwise the analysis uses pixel coordinates throughout. A scale effect in pixels may reflect acquisition settings.
 
-```r
-source("R/load_benchmark.R")
-cfg <- yaml::read_yaml("config/analysis_config.yml")
-checks <- run_synthetic_tests(cfg, tempdir())
-stopifnot(all(checks$passed))
-```
+[Preprocessing](../R/contours/preprocess.R) removes duplicate closure points, aligns the major axis using perimeter-weighted moments, fixes traversal direction and starts at the rightmost extremum. It then samples 256 equally spaced positions along the perimeter by default and centers the resulting points. Inspect axis ratios and sign ambiguity for nearly circular or symmetric outlines.
 
-Run the [end-to-end example](../tests/test_end_to_end.R) after changing a transformation, fold rule or output schema. The [extractor test](../tests/test_extraction_modules.R) checks module loading and a geometry calculation. Review segmentation on representative images before interpreting a study run.
+For centered points $p_i=(x_i,y_i)$, the default primary smoother replaces each point with the mean of its two neighbours and itself. Indices wrap around the contour. Shape-only conditions divide each point by the root-mean-square radius computed **after** any smoothing.
 
-## Prepare a manuscript
+$$
+r = \sqrt{\frac{1}{N}\sum_{i=1}^{N}(x_i^2+y_i^2)}, \qquad q_i = p_i/r.
+$$
 
-Record the Git revision, settings, grouping unit, class counts, exclusions and coordinate units. Keep the run's `reproducibility/` directory with the tables. Report the paired contrasts and identify the held-out unit. The intervals condition on saved predictions. Choosing the best smoothing level on the same predictions requires a separate validation study before claiming an optimum.
+The resulting RMS radius is one. This removes uniform scaling. Size-related differences in shape can remain. The YAML entry `scale_statistic` describes the implemented RMS rule. Changing its label alone cannot select another normalization method.
 
-## Moving from the nested project
+## Elliptic Fourier descriptors
 
-The repository root now contains the RStudio project. Keep original images and metadata in the same relative locations under `input/`. Preserve the old working directory and results when migrating an existing study. Review saved absolute paths before reusing manifests. The numbered stage commands are listed in the [README](../README.md#run-the-benchmark).
+The [descriptor implementation](../R/contours/fourier_descriptors.R) treats the outline as a closed, piecewise-linear curve. Let $s$ be distance along its perimeter $T$, and let $\theta_h=2\pi h s/T$. Omitting the constant translation term, the harmonic representation is
+
+$$
+\begin{pmatrix}x(s)\\y(s)\end{pmatrix}
+\approx \sum_{h=1}^{H}
+\begin{pmatrix}a_h & b_h\\c_h & d_h\end{pmatrix}
+\begin{pmatrix}\cos\theta_h\\\sin\theta_h\end{pmatrix}.
+$$
+
+The code computes coefficients from segment slopes and changes in sine and cosine at segment endpoints. Each harmonic contributes four features. The default $H=20$ yields 80 columns per specimen and condition. Keep harmonic count and point count fixed across comparisons.
+
+## Validation and uncertainty
+
+1. [Grouped splits](../R/validation/grouped_folds.R) limit the requested fold count to the available class support. Every training split must contain every population. The default requests ten folds and five repetitions.
+2. [Cross-validation](../R/validation/cross_validation.R) reuses each split across all four conditions. The [ridge multinomial model](../R/validation/multinomial_model.R) standardizes features using the training fold. Default weight decay is 0.01.
+3. [Scoring](../R/validation/metrics.R) pools held-out predictions within a repetition. Balanced accuracy averages class recall. Macro-F1 averages class F1. The primary estimates average repetition scores.
+4. [Paired comparisons](../R/validation/compare_conditions.R) resample independent groups with replacement, retaining the predictions for each sampled group across conditions and repetitions. The default requests 1,000 draws. Draws missing a class are discarded. Percentile intervals use the 2.5th and 97.5th percentiles and require at least 20 valid draws.
+
+The smoothing-by-scale interaction is the smoothed-minus-baseline score under shape-only processing minus the same difference with scale retained. A positive interaction means smoothing helped more, or hurt less, after scale removal. The intervals condition on fitted predictions and omit variation from retraining. Repeated predictions of one fish remain dependent.
+
+## Sensitivity analyses
+
+**Biological covariates.** [Encoding](../R/biology/encode_covariates.R) derives imputation and category handling from training rows. [Model comparisons](../R/biology/compare_models.R) measure the held-out change from adding biology to the descriptor model. Interpret the change as incremental predictive association. Correlated covariates complicate individual omission effects.
+
+**Smoothing intensity.** The [iteration grid](../R/smoothing/build_features.R) starts each level from the same resampled outline. Each update weights the previous, current and next points by 0.25, 0.50 and 0.25. The [comparisons](../R/smoothing/compare_iterations.R) use zero iterations as the reference for each scale treatment. This filter differs from the equal-weight primary smoother. Selecting the best level on these predictions requires independent or nested evaluation before claiming an optimum.
+
+## Manuscript checklist
+
+- Identify the dataset, sampling design, imaging protocol, anatomical side, calibration, inclusion criteria and review procedure.
+- Report actual class and group counts, achieved folds, seeds, repetitions, preprocessing settings, classifier settings and valid bootstrap draws.
+- Show class-specific outcomes, paired effects and their intervals alongside aggregate scores. State which analyses were exploratory.
+- Archive the Git revision, effective extraction configuration, reviewed manifest and run metadata. Cite the [software and methods](../README.md#citation) used for the analysis.
