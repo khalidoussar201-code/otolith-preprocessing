@@ -30,41 +30,30 @@ It also provides a separate smoothing-intensity sensitivity analysis using 0, 10
 
 The repository does **not** contain the plaice images, private metadata, manuscript figures, study-specific balanced-zone files, or generated results from the original analysis.
 
+## Start here
+
+Run commands from the repository root. After installing the [dependencies](#requirements), try the synthetic example without study images or metadata.
+
+```sh
+Rscript scripts/00_run_checks.R
+Rscript tests/test_end_to_end.R
+```
+
+The example generates temporary outlines, runs the four conditions and checks the resulting predictions. For your own data, follow the [input contract](#input-contract) and [numbered stages](#run-the-benchmark).
+
 ## Repository structure
 
-```text
-.
-├── R/
-│   ├── classification.R
-│   ├── contour_geometry.R
-│   ├── fourier_descriptors.R
-│   ├── reporting.R
-│   ├── input_helpers.R
-│   ├── biological_sensitivity.R
-│   ├── otolith_pipeline.R
-│   └── parallel_helpers.R
-├── scripts/
-│   ├── 00_run_checks.R
-│   ├── 01_prepare_inputs.R
-│   ├── 02_extract_contours.R
-│   ├── 03_build_analysis_manifest.R
-│   ├── 04_run_benchmark.R
-│   ├── 05_assess_biological_covariates.R
-│   └── 06_assess_smoothing.R
-├── source_audit/repository/
-│   ├── contour_extraction.R
-│   ├── README.md
-│   └── LICENSE
-├── input/
-│   ├── images/README.md
-│   └── metadata/zones/README.md
-├── config/analysis_config.yml
-├── renv.lock
-├── tests/
-├── results/README.md
-├── working/README.md
-└── README.md
-```
+| Location | Purpose |
+| --- | --- |
+| [scripts](scripts/) | Numbered commands for preparing inputs, running the benchmark and testing sensitivity |
+| [config/analysis_config.yml](config/analysis_config.yml) | Input fields, preprocessing settings, folds, seeds and workers |
+| [R](R/) | Analysis functions organized by research task |
+| [tests](tests/) | Synthetic fixtures and regression tests |
+| [input](input/) | Local images, metadata and the reviewed manifest |
+| [working](working/) | Staged copies, review files and extracted contours |
+| [results](results/) | Tables, figures, diagnostics and reproducibility records |
+
+The [author guide](docs/author-guide.md) maps each research question to its implementation, tests and output files. See the [release checklist](docs/release-checklist.md) before publishing a version.
 
 ## Requirements
 
@@ -193,7 +182,7 @@ Important settings are in `config/analysis_config.yml`:
 
 The source plaice image and metadata collection used in the motivating study is available from SEANOE, DOI `10.17882/91023`. Users applying this repository to other data are responsible for confirming image-data permissions and for providing the appropriate dataset citation.
 
-The audited contour-extraction workflow is distributed in `source_audit/repository/` with its accompanying license and provenance documentation. The repository-specific scripts are released under the MIT License. Do not commit restricted images, personal data, unpublished metadata, or generated results unless you have permission to redistribute them.
+The audited contour-extraction workflow is distributed in `R/extraction/` with its accompanying license and provenance documentation. The repository-specific scripts are released under the MIT License. Do not commit restricted images, personal data, unpublished metadata, or generated results unless you have permission to redistribute them.
 
 ## Citation
 

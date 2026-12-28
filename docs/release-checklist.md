@@ -24,9 +24,9 @@ The repository is a reusable research template, not a universal stock-assignment
 
 Before making the GitHub repository public:
 
-1. Replace `YOUR-USERNAME` in `CITATION.cff`.
+1. Verify the repository URL, version and release date in `CITATION.cff` after any GitHub rename.
 2. Confirm the author name, affiliation, and preferred contact details.
-3. Review the license of the audited contour extractor in `source_audit/repository/`.
+3. Review the license of the audited contour extractor in `R/extraction/`.
 4. Run `Rscript run_preprocessing_experiment.R --self-test` from a clean R session.
 5. Confirm that no images, private metadata, manuscript drafts, or generated results are staged.
 6. Add a release tag after the first successful external test.
