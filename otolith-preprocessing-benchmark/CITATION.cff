@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the repository and the methodological sources listed in README.md."
+title: "Otolith Preprocessing Benchmark"
+abstract: "Reproducible R workflow for testing the effects of contour smoothing, scale treatment, and related preprocessing choices on morphometric classification."
+type: software
+license: MIT
+version: 0.1.0
+date-released: 2026-11-13
+authors:
+  - family-names: "Ben Cherif"
+    given-names: "Omar"
+repository-code: "https://github.com/YOUR-USERNAME/otolith-preprocessing-benchmark"
+keywords:
+  - otolith morphometrics
+  - contour preprocessing
+  - elliptic Fourier descriptors
+  - grouped cross-validation
+  - fish stock discrimination

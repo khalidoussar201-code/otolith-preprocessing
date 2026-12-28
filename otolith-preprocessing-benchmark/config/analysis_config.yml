@@ -1,0 +1,96 @@
+# Generic public configuration. All paths are relative to the project root.
+input_manifest: input/manifest.csv
+output_dir: results
+source_extraction_script: source_audit/repository/contour_extraction.R
+zone_metadata_dir: input/metadata/zones
+original_image_dir: input/images
+extraction_project_dir: working/extraction_project
+prepare_active_combination_only: false
+active_combination_dir: null
+active_analysis_manifest: null
+manifest_review_path: working/manifest_review.csv
+linkage_report_path: results/data_quality/metadata_image_linkage.csv
+contour_linkage_report_path: results/data_quality/metadata_contour_linkage.csv
+
+# Input metadata contract. Change these names to match your CSV files.
+metadata_delimiter: ";"
+metadata_decimal_mark: ","
+expected_zone_count: 2
+image_id_source_col: image_id
+population_source_col: population
+fish_reference_source_col: group_id
+exclude_population_regex: "other|unknown"
+
+# Optional biological fields. Missing fields are allowed and become NA.
+bio_age_source_col: age
+bio_length_source_col: length
+bio_weight_source_col: weight
+bio_sex_source_col: sex
+bio_maturity_source_col: maturity
+bio_year_source_col: year
+
+# Canonical fields written by Stage 1.
+specimen_id_col: specimen_id
+population_col: population
+group_id_col: group_id
+contour_path_col: contour_path
+optional_metadata_cols:
+  - fish_reference_candidate
+  - age_years
+  - fish_length_mm
+  - fish_weight_g
+  - sex
+  - maturity
+  - sampling_year
+  - metadata_source_file
+  - image_path_original
+  - staged_image_path
+
+# Primary preprocessing experiment.
+point_count: 256
+harmonics: 20
+baseline_contour_label: raw_contours
+smoothing_radius: 1
+smoothing_passes: 1
+scale_statistic: rms_radius
+orientation_policy: principal_axis_horizontal_phase_anchored
+calibration_mode: all_rows_or_pixel
+pixel_size_x_col: pixel_size_x
+pixel_size_y_col: pixel_size_y
+calibration_unit_col: calibration_unit
+
+# Separate weighted smoothing sensitivity analysis.
+smoothing_sensitivity_iterations: [0, 100, 150, 200, 400, 700]
+
+# Grouped validation and classifier settings.
+requested_folds: 10
+repetitions: 5
+random_seed: 20261029
+primary_metric: balanced_accuracy
+classifier: multinomial_logistic_ridge
+ridge_decay: 0.01
+max_iterations: 1500
+bootstrap_replicates: 1000
+bootstrap_seed: 20261030
+
+# Parallel processing.
+parallel_workers: 8
+parallel_reserve_logical_cores: 0
+progress_interval_seconds: 5
+
+# Optional biological sensitivity analysis.
+biological_numeric_predictors:
+  - age_years
+  - fish_length_mm
+  - fish_weight_g
+  - sampling_year
+biological_categorical_predictors:
+  - sex
+  - maturity
+biology_leave_one_covariate_out: true
+
+# General safeguards.
+pilot_mode: false
+pilot_max_per_population: 20
+minimum_contour_points: 20
+write_contour_overlay_pdf: true
