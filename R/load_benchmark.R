@@ -8,7 +8,8 @@ for (.module in c(
   "support/files", "support/parallel", "support/run_metadata",
   "inputs/manifest", "contours/read_coordinates", "contours/preprocess",
   "contours/geometry", "contours/fourier_descriptors", "contours/build_features",
-  "classification", "validation/synthetic_checks",
+  "validation/grouped_folds", "validation/metrics", "validation/multinomial_model",
+  "validation/compare_conditions", "validation/cross_validation", "validation/synthetic_checks",
   "reports/figures", "reports/scientific_report", "run_benchmark"
 )) {
   source(file.path(.pipeline_dir, paste0(.module, ".R")), local = TRUE)
