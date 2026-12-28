@@ -1,33 +1,29 @@
-# GitHub publication description
+# Release checklist
 
-## Short description
+Use this checklist for each public software version. Record the release candidate's commit hash and the evidence for each check.
 
-Reproducible R benchmark for testing how otolith-image and contour preprocessing choices affect morphometric classification.
+## Scientific review
 
-## Suggested repository tagline
+- [ ] Compare the [methods guide](author-guide.md) against the implemented transformations, folds and bootstrap procedure.
+- [ ] Review the [configuration](../config/analysis_config.yml) and [extractor settings](../R/extraction/settings.R). Describe changes that could alter published results or invalidate saved folds.
+- [ ] Confirm that the [example metadata](../input/metadata/zones/README.md) are fictional. Review segmentation on authorized representative images and record any untested acquisition conditions.
+- [ ] Distinguish synthetic software checks from validation on biological specimens in the release notes.
 
-> Test smoothing, scale normalization, and contour-processing effects on morphometric classification with grouped validation.
+## Reproduce the candidate
 
-## Suggested GitHub topics
+- [ ] Start from a clean clone of the candidate revision. Follow the [installation instructions](../README.md#installation) and record the operating system, R version and package versions.
+- [ ] Run the [complete synthetic suite](../CONTRIBUTING.md#run-the-checks) and check the [CI workflow](../.github/workflows/r-tests.yml) for that revision.
+- [ ] Verify the full dependency restore and Stage 02 separately. CI exercises the synthetic analysis path.
+- [ ] Check relative links, mathematical notation, workflow rendering and badge targets in the repository preview.
 
-`r` `otolith` `morphometrics` `elliptic-fourier-descriptors` `image-processing` `contour-analysis` `fish-stock-identification` `cross-validation` `reproducible-research` `fisheries`
+## Attribution and data permissions
 
-## What makes the repository useful
+- [ ] Confirm authorship, version, release date and repository URL in [CITATION.cff](../CITATION.cff). Update README badges and citation links after a repository rename.
+- [ ] Review the [project license](../LICENSE), [extractor license](../R/extraction/LICENSE), method references and dataset terms.
+- [ ] Inspect tracked files, Git history and release attachments for restricted data, identifiers, personal paths, credentials and unpublished results.
 
-The workflow holds the specimen set, classifier, descriptor resolution, and grouped validation design constant while changing preprocessing treatments. This makes it possible to distinguish a genuine classification difference from a difference caused by contour smoothing, scale removal, or another representation choice. It also measures geometric contour displacement so that a visually strong preprocessing change is not automatically interpreted as a biologically meaningful improvement.
+## Publish and archive
 
-## Scope
-
-The repository is a reusable research template, not a universal stock-assignment tool. Users must adapt image polarity, metadata column mappings, calibration, grouping, and quality-control thresholds to their own species, instrument, and sampling design. Images and study data are intentionally excluded from the public code repository.
-
-## Release checklist
-
-Before making the GitHub repository public:
-
-1. Verify the repository URL, version and release date in `CITATION.cff` after any GitHub rename.
-2. Confirm the author name, affiliation, and preferred contact details.
-3. Review the license of the audited contour extractor in `R/extraction/`.
-4. Run `Rscript run_preprocessing_experiment.R --self-test` from a clean R session.
-5. Confirm that no images, private metadata, manuscript drafts, or generated results are staged.
-6. Add a release tag after the first successful external test.
-7. Archive a release at Zenodo if a citable software DOI is required.
+- [ ] Summarize scientific changes, migration steps, test coverage and known limitations in the release notes.
+- [ ] Tag the reviewed revision with the version in the citation metadata. Verify the release archive contains the project file, lockfile, source, tests and documentation.
+- [ ] If depositing the release in a software archive, verify the version-specific DOI before adding it to the citation. Keep the dataset DOI separate.
