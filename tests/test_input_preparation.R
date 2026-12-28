@@ -5,7 +5,8 @@ local({
   on.exit({setwd(root); unlink(tmp, recursive = TRUE)}, add = TRUE)
   for (dir in c("R", "scripts", "config", "input/images", "input/metadata/zones"))
     dir.create(file.path(tmp, dir), recursive = TRUE)
-  for (path in c("R/input_helpers.R", "scripts/01_prepare_inputs.R",
+  stopifnot(file.copy("R/inputs", file.path(tmp, "R"), recursive = TRUE))
+  for (path in c( "scripts/01_prepare_inputs.R",
                  "scripts/03_build_analysis_manifest.R", "config/analysis_config.yml"))
     stopifnot(file.copy(path, file.path(tmp, path)))
   setwd(tmp)
