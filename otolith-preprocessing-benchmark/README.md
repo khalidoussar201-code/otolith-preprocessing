@@ -35,6 +35,10 @@ The repository does **not** contain the plaice images, private metadata, manuscr
 ```text
 .
 ├── R/
+│   ├── classification.R
+│   ├── contour_geometry.R
+│   ├── fourier_descriptors.R
+│   ├── reporting.R
 │   ├── input_helpers.R
 │   ├── biological_sensitivity.R
 │   ├── otolith_pipeline.R
@@ -55,6 +59,7 @@ The repository does **not** contain the plaice images, private metadata, manuscr
 │   ├── images/README.md
 │   └── metadata/zones/README.md
 ├── config/analysis_config.yml
+├── renv.lock
 ├── tests/
 ├── results/README.md
 ├── working/README.md
@@ -71,7 +76,17 @@ if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocMana
 BiocManager::install("EBImage")
 ```
 
-The project uses eight parallel workers by default. Reduce `parallel_workers` in `config/analysis_config.yml` if the computer does not have enough memory.
+For a pinned environment, open the project folder with R 4.6.2 and restore the project library from `renv.lock` (Bioconductor 3.24). The full restore includes EBImage and may require system libraries for FFTW, curl and image formats.
+
+```r
+install.packages("renv")
+renv::restore()
+renv::load()
+```
+
+Run `renv::load()` again in each fresh session when using that library. The synthetic tests only require yaml, nnet, future and future.apply with their dependencies.
+
+Extraction and primary cross-validation request up to eight workers by default. Set `parallel_workers` to 1 for sequential execution. The primary classifier runs folds in parallel within each repetition and shares the fold assignments across conditions. Corrected fold balancing can change assignments from older versions even with the same seed. Regenerate the primary and sensitivity outputs together.
 
 ## Input contract
 
@@ -103,7 +118,7 @@ Open `Otolith_Preprocessing_Experiment.Rproj` in RStudio and run the following c
 source("scripts/00_run_software_tests.R")
 ```
 
-These tests use synthetic contours and do not analyze biological data.
+These tests use synthetic contours and do not analyze biological data. For a complete demonstration, run `Rscript tests/test_full_pipeline.R` from the project directory. It generates 30 synthetic contours in a temporary folder, tests grouped classification and smoothing, compares sequential and parallel predictions when available, and runs a separate two-class example. The temporary files are removed after the test.
 
 ### 2. Prepare inputs
 
@@ -111,7 +126,7 @@ These tests use synthetic contours and do not analyze biological data.
 source("scripts/01_prepare_inputs.R")
 ```
 
-Review the generated linkage report and complete the `group_id` field in `working/manifest_review.csv` using a verified independent sampling unit. Do not use row numbers. Use a fish identifier when the intended prediction target is a new fish, or a haul, tow, or survey group when the intended target is a new sampling event.
+Stage 1 saves the source grouping value in `fish_reference_candidate` and leaves `group_id` blank for review. Keep identifier columns formatted as text when editing CSV files to preserve leading zeros. Review the generated linkage report and complete the `group_id` field in `working/manifest_review.csv` using a verified independent sampling unit. Do not use row numbers. Use a fish identifier when the intended prediction target is a new fish, or a haul, tow, or survey group when the intended target is a new sampling event.
 
 ### 3. Extract contours
 
@@ -133,7 +148,9 @@ source("scripts/03_build_analysis_manifest.R")
 source("scripts/04_run_primary_experiment.R")
 ```
 
-This produces the four matched preprocessing conditions using the same specimens, descriptor settings, classifier, and grouped folds.
+This produces the four matched preprocessing conditions using the same specimens, descriptor settings, classifier, and grouped folds. The entry point protects completed runs identified by `scientific_report.md`. For another experiment set `output_dir` to a fresh directory such as `results/run-02` and keep it unchanged through Stages 5 and 6. Input linkage reports use their own configured paths.
+
+The primary and smoothing analyses apply physical calibration only when all included rows have finite, positive pixel sizes along both axes and share a single nonempty unit. Otherwise both analyses use pixels throughout. Keep the manifest and calibration settings unchanged between runs of these stages.
 
 ### 6. Run optional biological sensitivity analysis
 

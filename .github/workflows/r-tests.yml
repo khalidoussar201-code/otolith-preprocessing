@@ -1,0 +1,25 @@
+name: R benchmark tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: otolith-preprocessing-benchmark
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.6.2'
+          use-public-rspm: true
+      - name: Restore analysis dependencies
+        run: |
+          Rscript -e 'install.packages("renv"); renv::restore(library = .libPaths()[1], packages = c("yaml", "nnet", "future", "future.apply"), prompt = FALSE)'
+      - name: Run synthetic checks in fresh sessions
+        run: |
+          Rscript scripts/00_run_software_tests.R
+          Rscript scripts/04_run_primary_experiment.R --self-test
+          Rscript scripts/06_compare_shapeR_smoothing.R --self-test
+          for test in tests/test_*.R; do Rscript "$test"; done
