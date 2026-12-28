@@ -1,7 +1,7 @@
 # Generic public configuration. All paths are relative to the project root.
 input_manifest: input/manifest.csv
 output_dir: results
-source_extraction_script: source_audit/repository/contour_extraction.R
+source_extraction_script: R/extraction/extract_contours.R
 zone_metadata_dir: input/metadata/zones
 original_image_dir: input/images
 extraction_project_dir: working/extraction_project

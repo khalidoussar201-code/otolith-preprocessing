@@ -1,3 +1,11 @@
+# Contour extraction for this benchmark
+
+Run `Rscript scripts/02_extract_contours.R` from the repository root after staging inputs. Edit `settings.R` for extraction thresholds. The entry point `extract_contours.R` loads the original v4.2 code in order, from setup through batch export. The original single-file implementation is preserved in Git at `d263690`.
+
+The following upstream documentation describes the standalone version. Its single-file commands and directory layout refer to that original release.
+
+---
+
 # Parallel Otolith Contour Extraction for Morphometrics
 
 A robust, performance-oriented R pipeline for extracting bright otolith contours from image collections. The pipeline was designed for the SEANOE otolith-image workflow and processes images independently with cross-platform parallel execution.
