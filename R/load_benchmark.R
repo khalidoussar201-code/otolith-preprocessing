@@ -10,6 +10,7 @@ for (.module in c(
   "contours/geometry", "contours/fourier_descriptors", "contours/build_features",
   "validation/grouped_folds", "validation/metrics", "validation/multinomial_model",
   "validation/compare_conditions", "validation/cross_validation", "validation/synthetic_checks",
+  "biology/encode_covariates", "biology/compare_models", "biology/run_analysis",
   "reports/figures", "reports/scientific_report", "run_benchmark"
 )) {
   source(file.path(.pipeline_dir, paste0(.module, ".R")), local = TRUE)

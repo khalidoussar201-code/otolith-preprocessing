@@ -1,74 +1,6 @@
 # Optional Stage 5: biological covariate sensitivity using the exact primary folds.
 # Predictive association only; this is not a causal-effects analysis.
 
-bio_parse_numeric <- function(x) {
-  z <- trimws(as.character(x)); z[z %in% c("", "NA", "N/A", "-1")] <- NA_character_
-  z <- gsub(",", ".", z, fixed = TRUE)
-  suppressWarnings(as.numeric(z))
-}
-
-make_biological_design <- function(train_meta, test_meta, numeric_vars, categorical_vars) {
-  ntr <- nrow(train_meta); nte <- nrow(test_meta)
-  nmat <- list(); ctrain <- list(); ctest <- list()
-  for (v in numeric_vars) {
-    if (!v %in% names(train_meta) || !v %in% names(test_meta)) stop("Configured numeric biological field is missing: ", v)
-    tr <- bio_parse_numeric(train_meta[[v]]); te <- bio_parse_numeric(test_meta[[v]])
-    med <- if (any(is.finite(tr))) stats::median(tr[is.finite(tr)]) else 0
-    tr[!is.finite(tr)] <- med; te[!is.finite(te)] <- med
-    nmat[[paste0("num_", make.names(v))]] <- tr
-    # Include a missingness indicator using training-derived values; missingness may itself be informative.
-    nmat[[paste0("missing_", make.names(v))]] <- as.numeric(!is.finite(bio_parse_numeric(train_meta[[v]])))
-    attr(nmat[[paste0("num_", make.names(v))]], "test") <- te
-    attr(nmat[[paste0("missing_", make.names(v))]], "test") <- as.numeric(!is.finite(bio_parse_numeric(test_meta[[v]])))
-  }
-  if (length(numeric_vars)) {
-    trn <- do.call(cbind, lapply(nmat, identity))
-    ten <- do.call(cbind, lapply(nmat, function(z) attr(z, "test")))
-    colnames(trn) <- colnames(ten) <- names(nmat)
-  } else {
-    trn <- matrix(numeric(0), nrow = ntr, ncol = 0L)
-    ten <- matrix(numeric(0), nrow = nte, ncol = 0L)
-  }
-  for (v in categorical_vars) {
-    if (!v %in% names(train_meta) || !v %in% names(test_meta)) stop("Configured categorical biological field is missing: ", v)
-    tr <- trimws(as.character(train_meta[[v]])); te <- trimws(as.character(test_meta[[v]]))
-    tr[is.na(tr) | !nzchar(tr) | tr == "-1"] <- "__MISSING__"
-    te[is.na(te) | !nzchar(te) | te == "-1"] <- "__MISSING__"
-    lev <- unique(tr)
-    if (!length(lev)) lev <- "__MISSING__"
-    mode <- names(which.max(table(factor(tr, levels = lev))))[1L]
-    unseen <- !te %in% lev
-    te[unseen] <- mode
-    dtr <- data.frame(z = factor(tr, levels = lev))
-    dte <- data.frame(z = factor(te, levels = lev))
-    mmtr <- stats::model.matrix(~ z - 1, data = dtr)
-    mmte <- stats::model.matrix(~ z - 1, data = dte)
-    colnames(mmtr) <- paste0("cat_", make.names(v), "_", make.names(lev))
-    colnames(mmte) <- colnames(mmtr)
-    ctrain[[v]] <- mmtr; ctest[[v]] <- mmte
-  }
-  if (length(categorical_vars)) {
-    ctr <- do.call(cbind, ctrain); cte <- do.call(cbind, ctest)
-  } else {
-    ctr <- matrix(numeric(0), nrow = ntr, ncol = 0L)
-    cte <- matrix(numeric(0), nrow = nte, ncol = 0L)
-  }
-  list(train = cbind(trn, ctr), test = cbind(ten, cte))
-}
-
-fast_weighted_scores <- function(truth, predicted, classes, weights = rep(1, length(truth))) {
-  it <- match(as.character(truth), classes); ip <- match(as.character(predicted), classes)
-  ok <- !is.na(it) & !is.na(ip) & is.finite(weights) & weights > 0
-  k <- length(classes)
-  cm <- stats::xtabs(weights[ok] ~ factor(it[ok], levels = seq_len(k)) + factor(ip[ok], levels = seq_len(k)))
-  dimnames(cm) <- list(classes, classes)
-  support <- rowSums(cm); rec <- ifelse(support > 0, diag(cm) / pmax(support, 1), NA_real_)
-  predicted_n <- colSums(cm); prec <- ifelse(predicted_n > 0, diag(cm) / pmax(predicted_n, 1), 0)
-  f1 <- ifelse(is.finite(prec + rec) & (prec + rec) > 0, 2 * prec * rec / (prec + rec), 0)
-  c(balanced_accuracy = if (any(support > 0)) mean(rec[support > 0]) else NA_real_,
-    macro_f1 = mean(f1), accuracy = sum(diag(cm)) / max(sum(cm), 1), classes_present = sum(support > 0))
-}
-
 run_biological_sensitivity <- function(root, cfg) {
   outdir <- file.path(root, cfg$output_dir, "sensitivity")
   ensure_dir(outdir)
@@ -162,51 +94,7 @@ run_biological_sensitivity <- function(root, cfg) {
   sds <- aggregate(cbind(balanced_accuracy, macro_f1, accuracy) ~ pipeline + model, metrics, stats::sd)
   names(sds)[3:5] <- paste0(names(sds)[3:5], "_sd_across_repetitions")
   write.csv(merge(means, sds, by = c("pipeline", "model")), file.path(outdir, "biological_model_summary.csv"), row.names = FALSE, na = "")
-  # Paired, independent-group bootstrap for the primary comparison only.
-  B <- as.integer(cfg$bootstrap_replicates); groups <- unique(as.character(meta[[groupcol]])); set.seed(as.integer(cfg$bootstrap_seed) + 1L)
-  ci_rows <- list(); contrast_rows <- list()
-  primary_pairs <- list(biology_increment = c("efd_plus_all_biology", "efd_only"))
-  for (pipe in PIPELINES) for (metric in c("balanced_accuracy", "macro_f1")) {
-    subm <- metrics[metrics$pipeline == pipe, , drop = FALSE]
-    v <- function(model) mean(subm[subm$model == model, metric], na.rm = TRUE)
-    estimate <- v(primary_pairs$biology_increment[1]) - v(primary_pairs$biology_increment[2])
-    boot <- numeric(0)
-    for (b in seq_len(B)) {
-      draw <- sample(groups, length(groups), replace = TRUE)
-      wg <- tabulate(match(draw, groups), nbins = length(groups)); names(wg) <- groups
-      per_rep <- numeric(0); valid <- TRUE
-      for (r in sort(unique(pred$repetition))) {
-        a <- pred[pred$pipeline == pipe & pred$model == "efd_plus_all_biology" & pred$repetition == r, , drop = FALSE]
-        z <- pred[pred$pipeline == pipe & pred$model == "efd_only" & pred$repetition == r, , drop = FALSE]
-        wa <- wg[match(a$group_id, groups)]; wz <- wg[match(z$group_id, groups)]
-        sa <- fast_weighted_scores(a$population_true, a$population_predicted, classes, wa)
-        sz <- fast_weighted_scores(z$population_true, z$population_predicted, classes, wz)
-        if (sa["classes_present"] < length(classes) || sz["classes_present"] < length(classes)) { valid <- FALSE; break }
-        per_rep <- c(per_rep, sa[metric] - sz[metric])
-      }
-      if (valid && length(per_rep)) boot <- c(boot, mean(per_rep))
-    }
-    ci <- if (length(boot) >= 20L) stats::quantile(boot, c(.025, .975), names = FALSE) else c(NA_real_, NA_real_)
-    ci_rows[[length(ci_rows) + 1L]] <- data.frame(pipeline = pipe, metric = metric, comparison = "EFD plus all configured biological covariates minus EFD only",
-      paired_effect = estimate, ci_lower = ci[1], ci_upper = ci[2], bootstrap_valid = length(boot), bootstrap_requested = B,
-      uncertainty = "paired independent-group bootstrap of fixed repeated-CV OOF predictions", stringsAsFactors = FALSE)
-  }
-  write.csv(do.call(rbind, ci_rows), file.path(outdir, "biology_increment_group_bootstrap.csv"), row.names = FALSE, na = "")
-  # Conditional ablation estimates: full model minus model without one covariate.
-  abl <- list()
-  for (vname in names(variants)[grepl("^efd_plus_biology_minus_", names(variants))]) {
-    reduced <- vname; cov_name <- sub("^efd_plus_biology_minus_", "", reduced)
-    full <- metrics[metrics$model == "efd_plus_all_biology", ]; red <- metrics[metrics$model == reduced, ]
-    for (pipe in PIPELINES) for (metric in c("balanced_accuracy", "macro_f1")) {
-      f <- full[full$pipeline == pipe, ]; r <- red[red$pipeline == pipe, ]
-      paired <- merge(f[, c("repetition", metric)], r[, c("repetition", metric)], by = "repetition", suffixes = c("_full", "_reduced"))
-      abl[[length(abl) + 1L]] <- data.frame(pipeline = pipe, covariate_removed = cov_name, metric = metric,
-        full_minus_reduced_mean = mean(paired[[paste0(metric, "_full")]] - paired[[paste0(metric, "_reduced")]], na.rm = TRUE),
-        repetition_sd = stats::sd(paired[[paste0(metric, "_full")]] - paired[[paste0(metric, "_reduced")]], na.rm = TRUE),
-        interpretation = "descriptive conditional ablation; correlated covariates can share predictive signal", stringsAsFactors = FALSE)
-    }
-  }
-  if (length(abl)) write.csv(do.call(rbind, abl), file.path(outdir, "biological_covariate_ablation.csv"), row.names = FALSE, na = "")
+  write_biological_comparisons(pred, metrics, unique(meta[[groupcol]]), classes, variants, cfg, outdir)
   # Matched OOF changes by specimen and independent group; the same specimen is never counted as independent across pipelines/repetitions.
   a <- pred[pred$model == "efd_only", ]; b <- pred[pred$model == "efd_plus_all_biology", ]
   key <- c("specimen_id", "pipeline", "repetition")

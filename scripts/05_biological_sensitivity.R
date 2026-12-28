@@ -3,7 +3,6 @@
 # source("scripts/05_biological_sensitivity.R")
 root <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
 source(file.path(root, "R", "load_benchmark.R"), local = FALSE)
-source(file.path(root, "R", "biological_sensitivity.R"), local = FALSE)
 if (!requireNamespace("yaml", quietly = TRUE) || !requireNamespace("nnet", quietly = TRUE)) stop("Install yaml and nnet first")
 cfg <- yaml::read_yaml(file.path(root, "config", "analysis_config.yml"))
 parallel_info <- setup_parallel_backend(cfg, "biological sensitivity")
