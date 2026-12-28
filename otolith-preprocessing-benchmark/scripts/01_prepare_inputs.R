@@ -23,7 +23,8 @@ image_paths <- list.files(image_dir, pattern = "\\.(jpg|jpeg|png|tif|tiff)$", fu
 if (!length(image_paths)) stop("No supported image files found under: ", image_dir)
 
 meta_list <- lapply(metadata_files, function(f) {
-  d <- read_metadata_table(f, cfg$metadata_delimiter, cfg$metadata_decimal_mark)
+  d <- read_metadata_table(f, cfg$metadata_delimiter, cfg$metadata_decimal_mark,
+    c(cfg$image_id_source_col, cfg$fish_reference_source_col, cfg$population_source_col))
   need <- c(cfg$image_id_source_col, cfg$population_source_col)
   miss <- setdiff(need, names(d))
   if (length(miss)) stop("Missing required column(s) in ", basename(f), ": ", paste(miss, collapse = ", "))
@@ -46,9 +47,10 @@ if (length(zones) != expected_zones) {
   stop(sprintf("Expected %d known zones after excluding '%s', found %d: %s.",
     expected_zones, cfg$exclude_population_regex, length(zones), paste(zones, collapse = " | ")))
 }
-if (anyDuplicated(meta$specimen_id)) {
-  dup <- unique(meta$specimen_id[duplicated(meta$specimen_id) | duplicated(meta$specimen_id, fromLast = TRUE)])
-  stop("Duplicate Reference_PC/image IDs across included rows or zones: ", paste(head(dup, 20), collapse = ", "), ". Resolve duplicates rather than silently dropping specimens.")
+meta$key <- tolower(meta$specimen_id)
+if (anyDuplicated(meta$key)) {
+  dup <- unique(meta$specimen_id[duplicated(meta$key) | duplicated(meta$key, fromLast = TRUE)])
+  stop("Duplicate image IDs across included rows or zones: ", paste(head(dup, 20), collapse = ", "), ". Resolve duplicates rather than silently dropping specimens.")
 }
 
 image_index <- data.frame(image_path = normalizePath(image_paths, winslash = "/", mustWork = TRUE),
@@ -58,11 +60,9 @@ if (anyDuplicated(image_index$key)) {
   dup <- unique(image_index$key[duplicated(image_index$key) | duplicated(image_index$key, fromLast = TRUE)])
   stop("Multiple original images share an image-ID stem; disambiguate before staging: ", paste(head(dup, 20), collapse = ", "))
 }
-meta$key <- tolower(meta$specimen_id)
 idx <- match(meta$key, image_index$key)
 meta$image_match <- !is.na(idx)
 meta$image_path_original <- ifelse(meta$image_match, image_index$image_path[idx], NA_character_)
-meta$group_id <- "" # User must choose and confirm the independent grouping unit.
 
 # Canonical biology fields used later by the optional biological-sensitivity stage.
 get_source_field <- function(source, numeric = FALSE) {
@@ -76,6 +76,7 @@ meta$sex <- get_source_field(cfg$bio_sex_source_col)
 meta$maturity <- get_source_field(cfg$bio_maturity_source_col)
 meta$sampling_year <- get_source_field(cfg$bio_year_source_col, TRUE)
 meta$fish_reference_candidate <- get_source_field(cfg$fish_reference_source_col)
+meta$group_id <- "" # Require explicit confirmation, retaining the original candidate.
 
 staging_root <- file.path(root, cfg$extraction_project_dir)
 resources_root <- file.path(staging_root, "Resources")
@@ -84,7 +85,7 @@ if (dir.exists(resources_root) && length(list.files(resources_root, all.files = 
 }
 dir.create(resources_root, recursive = TRUE, showWarnings = FALSE)
 matched <- which(meta$image_match)
-if (!length(matched)) stop("None of the metadata Reference_PC IDs matched the image filenames. See the project README; do not rename originals yet.")
+if (!length(matched)) stop("None of the metadata image IDs matched the image filenames. See the project README; do not rename originals yet.")
 meta$staged_image_path <- rep("", nrow(meta))
 meta$staged_population_folder <- rep("", nrow(meta))
 for (i in matched) {
@@ -111,7 +112,7 @@ write.csv(meta, file.path(root, "working", "combined_zone_metadata.csv"), row.na
 dir.create(file.path(root, "results", "data_quality"), recursive = TRUE, showWarnings = FALSE)
 if (nrow(invalid_metadata)) write.csv(invalid_metadata, file.path(root, "results", "data_quality", "invalid_metadata_rows.csv"), row.names = FALSE, na = "", fileEncoding = "UTF-8")
 linkage <- meta[, intersect(c("specimen_id", "population", "metadata_source_file", "image_path_original", "image_match", "group_id", "fish_reference_candidate"), names(meta)), drop = FALSE]
-linkage$match_reason <- ifelse(linkage$image_match, "matched by cleaned Reference_PC == image filename stem", "no exact case-insensitive filename-stem match")
+linkage$match_reason <- ifelse(linkage$image_match, "matched by case-insensitive filename stem", "no exact case-insensitive filename-stem match")
 write.csv(linkage, file.path(root, cfg$linkage_report_path), row.names = FALSE, na = "", fileEncoding = "UTF-8")
 if (nrow(excluded_unknown)) write.csv(excluded_unknown, file.path(root, "results", "data_quality", "excluded_unknown_zone_metadata.csv"), row.names = FALSE, na = "", fileEncoding = "UTF-8")
 cat(sprintf("Prepared %d matched image copies from %d selected metadata rows across %d zones.\n", nrow(review), nrow(meta), length(zones)))

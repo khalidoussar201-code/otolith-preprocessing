@@ -1,43 +1,41 @@
-# Software test only: fake fixture in tempdir; no study specimens or results.
-root <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
-tmp <- tempfile("otolith-stage1-test-"); dir.create(tmp, recursive = TRUE)
-oldwd <- getwd()
+# Exercise the public metadata contract and the extractor's exact filename convention.
 local({
-  on.exit(setwd(oldwd), add = TRUE)
-  dir.create(file.path(tmp, "R")); dir.create(file.path(tmp, "scripts")); dir.create(file.path(tmp, "config"))
-  dir.create(file.path(tmp, "input", "images"), recursive = TRUE)
-  dir.create(file.path(tmp, "input", "metadata", "zones"), recursive = TRUE)
-  dir.create(file.path(tmp, "results", "data_quality"), recursive = TRUE)
-  dir.create(file.path(tmp, "source_audit", "repository"), recursive = TRUE)
-  dir.create(file.path(tmp, "working"), recursive = TRUE)
-  file.copy(file.path(root, "R", "input_helpers.R"), file.path(tmp, "R", "input_helpers.R"))
-  file.copy(file.path(root, "scripts", "01_prepare_inputs.R"), file.path(tmp, "scripts", "01_prepare_inputs.R"))
-  cfg <- yaml::read_yaml(file.path(root, "config", "analysis_config.yml"))
-  yaml::write_yaml(cfg, file.path(tmp, "config", "analysis_config.yml"))
-  zones <- c("Zone A", "Zone B", "Zone C", "Zone D")
-  for (i in seq_along(zones)) {
-    id <- paste0("IMG_", i)
-    # Image files intentionally live together rather than in population folders.
-    writeBin(as.raw(c(1,2,3)), file.path(tmp, "input", "images", paste0(id, ".png")))
-    row <- data.frame(Reference_PC = paste0(id, strrep(",", 3)), Geographic_Zone = zones[i],
-      Reference_Prelevement = paste0("FISH_", i), Age = as.character(i),
-      `Taille(mm)` = as.character(250 + i), `Poids(g)` = as.character(300 + i),
-      Sexe = if (i %% 2) "F" else "M", Maturite = "2", Year = "2020",
-      Navire = "SHIP", Date = "2020-01-01", Numero_Trait = as.character(i),
-      check.names = FALSE, stringsAsFactors = FALSE)
-    utils::write.table(row, file.path(tmp, "input", "metadata", "zones", paste0("zone", i, ".csv")),
-      sep = ";", dec = ",", row.names = FALSE, quote = TRUE, fileEncoding = "UTF-8")
-  }
-  unknown <- data.frame(Reference_PC = "UNKNOWN_ID", Geographic_Zone = "Other / Unknown")
-  utils::write.table(unknown, file.path(tmp, "input", "metadata", "zones", "unknown.csv"),
-    sep = ";", row.names = FALSE, quote = TRUE)
+  root <- getwd()
+  tmp <- tempfile("otolith-stage1-test-")
+  on.exit({setwd(root); unlink(tmp, recursive = TRUE)}, add = TRUE)
+  for (dir in c("R", "scripts", "config", "input/images", "input/metadata/zones"))
+    dir.create(file.path(tmp, dir), recursive = TRUE)
+  for (path in c("R/input_helpers.R", "scripts/01_prepare_inputs.R",
+                 "scripts/03_build_analysis_manifest.R", "config/analysis_config.yml"))
+    stopifnot(file.copy(path, file.path(tmp, path)))
   setwd(tmp)
-  source(file.path(tmp, "scripts", "01_prepare_inputs.R"), local = globalenv())
-  review <- utils::read.csv(file.path(tmp, "working", "manifest_review.csv"), stringsAsFactors = FALSE)
-  stopifnot(nrow(review) == 4L, length(unique(review$population)) == 4L,
-    all(review$image_match), all(is.na(review$group_id) | !nzchar(review$group_id)),
-    all(file.exists(file.path(tmp, review$staged_image_path))),
-    file.exists(file.path(tmp, "results", "data_quality", "excluded_unknown_zone_metadata.csv")))
-  cat("PASS: four-zone metadata/image staging; unknown-zone record excluded; group_id left for human confirmation; source images untouched.\n")
+  csv <- function(data, name) write.table(data, file.path("input/metadata/zones", name),
+    sep = ";", dec = ",", row.names = FALSE)
+  csv(data.frame(image_id = "001", population = "North", group_id = "0007", length = 2.5), "a.csv")
+  csv(data.frame(image_id = "img_B,,,", population = "South", group_id = "0008"), "b.csv")
+  csv(data.frame(image_id = "unknown", population = "Other / Unknown"), "unknown.csv")
+  for (name in c("001.png", "IMG_B.png")) writeBin(as.raw(1:3), file.path("input/images", name))
+  source("scripts/01_prepare_inputs.R", local = new.env())
+  path <- "working/manifest_review.csv"
+  review <- read.csv(path, colClasses = "character")
+  stopifnot(identical(review$specimen_id, c("001", "img_B")),
+            identical(review$fish_reference_candidate, c("0007", "0008")),
+            all(review$group_id == ""), review$fish_length_mm[1] == "2.5",
+            all(file.exists(review$staged_image_path)),
+            file.exists("results/data_quality/excluded_unknown_zone_metadata.csv"))
+  stage3 <- function() source("scripts/03_build_analysis_manifest.R", local = new.env())
+  stopifnot(inherits(try(stage3(), silent = TRUE), "try-error"))
+  review$group_id <- review$fish_reference_candidate
+  write.csv(review, path, row.names = FALSE)
+  for (i in 1:2) {
+    dir <- file.path("working/extraction_project/Results/Contours",
+                     review$staged_population_folder[i], "csv/raw_contours")
+    dir.create(dir, recursive = TRUE)
+    file.create(file.path(dir, c("001.csv", "IMG_B.csv")[i]))
+  }
+  stage3()
+  m <- read.csv("input/manifest.csv", colClasses = "character")
+  stopifnot(identical(m$specimen_id, review$specimen_id), identical(m$group_id, review$group_id),
+            all(file.exists(m$contour_path)))
+  cat("PASS: identifier preservation, manual review, exact contour paths and unknown exclusion.\n")
 })
-unlink(tmp, recursive = TRUE)

@@ -5,9 +5,13 @@ find_project_root <- function() {
   stop("Open the .Rproj file and set the working directory to the project root before running this script.")
 }
 
-read_metadata_table <- function(path, delimiter = ";", decimal_mark = ",") {
+read_metadata_table <- function(path, delimiter = ";", decimal_mark = ",", id_cols = character()) {
   if (!file.exists(path)) stop("Metadata CSV not found: ", path)
+  # Preserve leading zeros without disabling decimal parsing for measurements.
+  header <- names(utils::read.table(path, header = TRUE, sep = delimiter, nrows = 0L,
+    quote = "\"", comment.char = "", check.names = FALSE, fileEncoding = "UTF-8-BOM"))
   d <- utils::read.table(path, header = TRUE, sep = delimiter, dec = decimal_mark,
+    colClasses = ifelse(header %in% id_cols, "character", NA_character_),
     quote = "\"", fill = TRUE, comment.char = "", stringsAsFactors = FALSE,
     check.names = FALSE, fileEncoding = "UTF-8-BOM", na.strings = c("", "NA"))
   if (!nrow(d)) stop("Metadata file has no data rows: ", path)
