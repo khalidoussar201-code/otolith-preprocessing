@@ -29,7 +29,7 @@
     if (file.exists(file.path(p, "config", "analysis_config.yml")) &&
         file.exists(file.path(p, "R", "otolith_pipeline.R"))) return(p)
   }
-  stop("Open the Otolith_Preprocessing_Experiment.Rproj and run this script from the project, or set the working directory to the project root.")
+  stop("Open the otolith-preprocessing-benchmark.Rproj and run this script from the project, or set the working directory to the project root.")
 }
 
 .smoothing_project_root <- .find_smoothing_project_root()

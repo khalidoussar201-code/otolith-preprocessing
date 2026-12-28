@@ -110,7 +110,7 @@ The default configuration expects two classes. Change `expected_zone_count` when
 
 ## Run the benchmark
 
-Open `Otolith_Preprocessing_Experiment.Rproj` in RStudio and run the following commands from the project root.
+Open `otolith-preprocessing-benchmark.Rproj` in RStudio and run the following commands from the project root.
 
 ### 1. Run software tests
 
