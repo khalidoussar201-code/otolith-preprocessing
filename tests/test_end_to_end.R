@@ -2,7 +2,7 @@
 # kept in tempdir(); no synthetic outputs are written to the study-results folder.
 args <- commandArgs(trailingOnly = FALSE)
 f <- grep("^--file=", args, value = TRUE)
-if (!length(f)) stop("Run with Rscript tests/test_full_pipeline.R from the project folder")
+if (!length(f)) stop("Run with Rscript tests/test_end_to_end.R from the project folder")
 script_path <- normalizePath(sub("^--file=", "", f[1L]), mustWork = TRUE)
 root <- dirname(dirname(script_path))
 options(error = function() { traceback(20L); q(status = 1L) })
@@ -88,7 +88,7 @@ stopifnot(all(file.copy(file.path(root, c("R", "scripts", "run_preprocessing_exp
 local({
   old <- setwd(tmp)
   on.exit(setwd(old))
-  stopifnot(system2(file.path(R.home("bin"), "Rscript"), "scripts/06_compare_shapeR_smoothing.R") == 0L)
+  stopifnot(system2(file.path(R.home("bin"), "Rscript"), "scripts/06_assess_smoothing.R") == 0L)
   qc <- read.csv("test_results/smoothing_sensitivity/smoothing_geometry_qc.csv")
   stopifnot(nrow(qc) == 60L, all(!qc$calibrated_coordinates))
 
@@ -101,7 +101,7 @@ local({
   cfg$parallel_workers <- 1L
   yaml::write_yaml(cfg, "config/analysis_config.yml")
   run <- function() system2(file.path(R.home("bin"), "Rscript"),
-                            "scripts/04_run_primary_experiment.R", stdout = TRUE, stderr = TRUE)
+                            "scripts/04_run_benchmark.R", stdout = TRUE, stderr = TRUE)
   first <- run()
   if (!is.null(attr(first, "status"))) stop(paste(first, collapse = "\n"))
   pred <- read.csv("results/binary/classification/out_of_fold_predictions.csv")

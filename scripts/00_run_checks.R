@@ -1,5 +1,5 @@
 # Run in RStudio from the opened .Rproj:
-# source("scripts/00_run_software_tests.R")
+# source("scripts/00_run_checks.R")
 root <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
 source(file.path(root, "R", "load_benchmark.R"), local = FALSE)
 if (!requireNamespace("yaml", quietly = TRUE) || !requireNamespace("nnet", quietly = TRUE)) stop("Install yaml and nnet first")

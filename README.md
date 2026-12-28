@@ -44,13 +44,13 @@ The repository does **not** contain the plaice images, private metadata, manuscr
 │   ├── otolith_pipeline.R
 │   └── parallel_helpers.R
 ├── scripts/
-│   ├── 00_run_software_tests.R
+│   ├── 00_run_checks.R
 │   ├── 01_prepare_inputs.R
 │   ├── 02_extract_contours.R
 │   ├── 03_build_analysis_manifest.R
-│   ├── 04_run_primary_experiment.R
-│   ├── 05_biological_sensitivity.R
-│   └── 06_compare_shapeR_smoothing.R
+│   ├── 04_run_benchmark.R
+│   ├── 05_assess_biological_covariates.R
+│   └── 06_assess_smoothing.R
 ├── source_audit/repository/
 │   ├── contour_extraction.R
 │   ├── README.md
@@ -115,10 +115,10 @@ Open `otolith-preprocessing-benchmark.Rproj` in RStudio and run the following co
 ### 1. Run software tests
 
 ```r
-source("scripts/00_run_software_tests.R")
+source("scripts/00_run_checks.R")
 ```
 
-These tests use synthetic contours and do not analyze biological data. For a complete demonstration, run `Rscript tests/test_full_pipeline.R` from the project directory. It generates 30 synthetic contours in a temporary folder, tests grouped classification and smoothing, compares sequential and parallel predictions when available, and runs a separate two-class example. The temporary files are removed after the test.
+These tests use synthetic contours and do not analyze biological data. For a complete demonstration, run `Rscript tests/test_end_to_end.R` from the project directory. It generates 30 synthetic contours in a temporary folder, tests grouped classification and smoothing, compares sequential and parallel predictions when available, and runs a separate two-class example. The temporary files are removed after the test.
 
 ### 2. Prepare inputs
 
@@ -145,7 +145,7 @@ source("scripts/03_build_analysis_manifest.R")
 ### 5. Run the primary preprocessing experiment
 
 ```r
-source("scripts/04_run_primary_experiment.R")
+source("scripts/04_run_benchmark.R")
 ```
 
 This produces the four matched preprocessing conditions using the same specimens, descriptor settings, classifier, and grouped folds. The entry point protects completed runs identified by `scientific_report.md`. For another experiment set `output_dir` to a fresh directory such as `results/run-02` and keep it unchanged through Stages 5 and 6. Input linkage reports use their own configured paths.
@@ -155,7 +155,7 @@ The primary and smoothing analyses apply physical calibration only when all incl
 ### 6. Run optional biological sensitivity analysis
 
 ```r
-source("scripts/05_biological_sensitivity.R")
+source("scripts/05_assess_biological_covariates.R")
 ```
 
 This compares EFD-only models with EFD-plus-biology models. The result is an incremental predictive association, not a causal effect.
@@ -163,7 +163,7 @@ This compares EFD-only models with EFD-plus-biology models. The result is an inc
 ### 7. Run optional smoothing sensitivity analysis
 
 ```r
-source("scripts/06_compare_shapeR_smoothing.R")
+source("scripts/06_assess_smoothing.R")
 ```
 
 This evaluates the six configured iteration levels under scale-retained and shape-only conditions. The highest observed score is a sensitivity result, not a validated optimum, unless a nested or independent selection design is added.

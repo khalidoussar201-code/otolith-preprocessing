@@ -1,6 +1,6 @@
 # Stage 6: compare ShapeR-style contour smoothing iteration levels.
 # Run from the opened .Rproj after a successful primary run:
-#   source("scripts/06_compare_shapeR_smoothing.R")
+#   source("scripts/06_assess_smoothing.R")
 # This script reads the active final-combination manifest, raw contour files, and saved CV folds.
 # It does not modify images, metadata, the primary results, or the project config.
 

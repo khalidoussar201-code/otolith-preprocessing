@@ -16,7 +16,7 @@ jobs:
           Rscript -e 'install.packages("renv"); renv::restore(library = .libPaths()[1], packages = c("yaml", "nnet", "future", "future.apply"), prompt = FALSE)'
       - name: Run synthetic checks in fresh sessions
         run: |
-          Rscript scripts/00_run_software_tests.R
-          Rscript scripts/04_run_primary_experiment.R --self-test
-          Rscript scripts/06_compare_shapeR_smoothing.R --self-test
+          Rscript scripts/00_run_checks.R
+          Rscript scripts/04_run_benchmark.R --self-test
+          Rscript scripts/06_assess_smoothing.R --self-test
           for test in tests/test_*.R; do Rscript "$test"; done

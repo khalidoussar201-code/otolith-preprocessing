@@ -1,6 +1,6 @@
 # Stage 5: compare geographic classification with EFDs alone vs EFDs plus biology.
 # Run after the primary preprocessing/classification analysis:
-# source("scripts/05_biological_sensitivity.R")
+# source("scripts/05_assess_biological_covariates.R")
 root <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
 source(file.path(root, "R", "load_benchmark.R"), local = FALSE)
 if (!requireNamespace("yaml", quietly = TRUE) || !requireNamespace("nnet", quietly = TRUE)) stop("Install yaml and nnet first")
