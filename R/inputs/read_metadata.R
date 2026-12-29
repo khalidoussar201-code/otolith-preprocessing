@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Helpers for joining the four regional metadata tables to image files.
 find_project_root <- function() {
   candidates <- unique(c(

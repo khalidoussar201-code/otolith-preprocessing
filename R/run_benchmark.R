@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 PIPELINES <- c(
   "baseline_scale_retained",
   "smoothed_scale_retained",

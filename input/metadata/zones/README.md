@@ -1,5 +1,7 @@
 # Specimen metadata
 
+**Project authors** · Omar Ben Cherif and Khalid Oussar
+
 Place UTF-8 CSV files here, one per population. The [default configuration](../../../config/analysis_config.yml) uses semicolons, decimal commas and two populations. Each row describes one image. The following fictional rows correspond to the [example image tree](../../images/README.md).
 
 **Example file `north.csv`**

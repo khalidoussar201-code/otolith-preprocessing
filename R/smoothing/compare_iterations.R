@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 .fast_weighted_metrics <- function(d, weights, classes) {
   dd <- data.frame(
     truth = factor(d$population_true, levels = classes),

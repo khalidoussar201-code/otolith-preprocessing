@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 fit_predict_multinom <- function(x_train, y_train, x_test, decay, maxit, seed) {
   classes <- levels(y_train)
   if (!all(classes %in% as.character(y_train))) {

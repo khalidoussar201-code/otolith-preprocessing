@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Optional Stage 5: biological covariate sensitivity using the exact primary folds.
 # Predictive association only; this is not a causal-effects analysis.
 

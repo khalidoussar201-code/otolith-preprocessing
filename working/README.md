@@ -1,5 +1,7 @@
 # Staging and manual review
 
+**Project authors** · Omar Ben Cherif and Khalid Oussar
+
 This directory contains local copies and review decisions. Git ignores generated files. Back up reviewed records separately so a new run cannot erase manual decisions.
 
 | Path relative to this directory | Created by | What to do |

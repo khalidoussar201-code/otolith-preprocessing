@@ -1,5 +1,7 @@
 # Study images
 
+**Project authors** · Omar Ben Cherif and Khalid Oussar
+
 Place original images in this directory or its subdirectories. Stage 01 searches recursively for JPG, JPEG, PNG, TIF and TIFF files. Stage 02 expects one bright otolith against a darker background. Check a representative set for debris, cropped margins and changes in magnification before running the full study.
 
 ## Match each image to a specimen

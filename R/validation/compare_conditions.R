@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Resample independent groups while keeping predictions paired across conditions.
 compare_conditions <- function(pred, summary, classes, cfg) {
   # Cluster bootstrap, retaining all repeated-CV predictions and their pairing.

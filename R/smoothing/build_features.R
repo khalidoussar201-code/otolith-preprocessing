@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # ShapeR's published/documented procedure uses a weighted 3-point circular
 # moving average: 0.25*previous + 0.50*current + 0.25*next. The requested
 # 100/150/200/400/700 values are iteration counts, not percentages. This function

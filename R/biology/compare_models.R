@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 fast_weighted_scores <- function(
   truth,
   predicted,

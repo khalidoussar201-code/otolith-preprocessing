@@ -1,5 +1,7 @@
 # Reading benchmark results
 
+**Project authors** · Omar Ben Cherif and Khalid Oussar
+
 The default analysis directory is `results/`. If you change `output_dir`, look under the configured directory for Stage 04 and its optional analyses. The two linkage reports below have separate path settings. Git ignores generated results.
 
 ## Trace the analysis population

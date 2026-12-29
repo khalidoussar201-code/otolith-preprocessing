@@ -1,4 +1,6 @@
 #!/usr/bin/env Rscript
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 args_all <- commandArgs(trailingOnly = FALSE)
 file_arg <- grep("^--file=", args_all, value = TRUE)
 if (

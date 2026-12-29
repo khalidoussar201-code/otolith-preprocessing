@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 run_smoothing_analysis <- function(root) {
   cfg <- yaml::read_yaml(file.path(root, "config", "analysis_config.yml"))
   output_root <- file.path(root, cfg$output_dir)

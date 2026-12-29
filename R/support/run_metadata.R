@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 write_runtime_info <- function(out_dir, cfg, log_lines) {
   ensure_dir(out_dir)
   writeLines(

@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 run_synthetic_tests <- function(cfg, out_dir) {
   ensure_dir(out_dir)
   t <- seq(0, 2 * pi, length.out = 513L)[-513L]

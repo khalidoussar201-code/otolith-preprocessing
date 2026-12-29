@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Segment-length-weighted elliptic Fourier coefficients for a closed polygon.
 # Convention: x(t)=sum[a_n cos(2*pi*n*t/T)+b_n sin(...)], and likewise y(c_n,d_n).
 # Coordinates are centered and phase/orientation-aligned before this function.

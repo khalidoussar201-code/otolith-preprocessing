@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Work on copies. Keep the original image path for later review.
 stage_images <- function(meta, root, cfg) {
   staging_root <- file.path(root, cfg$extraction_project_dir)

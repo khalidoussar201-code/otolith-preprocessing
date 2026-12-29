@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # -----------------------------------------------------------------------------
 # Candidate construction, selection, and conservative repair
 # -----------------------------------------------------------------------------

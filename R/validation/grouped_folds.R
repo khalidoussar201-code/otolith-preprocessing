@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 make_fold_assignment <- function(
   population,
   group_id,

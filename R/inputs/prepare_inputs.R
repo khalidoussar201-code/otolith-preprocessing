@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Validate the complete metadata set before copying any files.
 prepare_inputs <- function(root, cfg) {
   metadata_dir <- file.path(root, cfg$zone_metadata_dir)

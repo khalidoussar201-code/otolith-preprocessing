@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 plot_geometry_qc <- function(qc, figures_dir) {
   png(
     file.path(figures_dir, "contour_geometry_changes.png"),

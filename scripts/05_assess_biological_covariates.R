@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Stage 5: compare geographic classification with EFDs alone vs EFDs plus biology.
 # Run after the primary preprocessing/classification analysis:
 # source("scripts/05_assess_biological_covariates.R")

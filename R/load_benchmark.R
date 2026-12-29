@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Core functions for the reproducible otolith preprocessing experiment.
 # Resolve relative to this file even when a script is sourced outside the project.
 .pipeline_dir <- local({

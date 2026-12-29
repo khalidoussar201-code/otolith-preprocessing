@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 maybe_watershed_split <- function(candidate, core_mask, gray, roi_info, cfg) {
   if (!isTRUE(cfg$use_watershed_fallback) || is.null(core_mask) || !any(core_mask)) return(NULL)
   suspected_merge <- candidate$diag$perimeter_hull_ratio > cfg$max_perimeter_hull_ratio ||

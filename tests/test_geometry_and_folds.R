@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Run through the exact project entry point with: Rscript run_preprocessing_experiment.R --self-test
 # This test file is also usable from Rscript tests/test_geometry_and_folds.R.
 args <- commandArgs(trailingOnly = FALSE)

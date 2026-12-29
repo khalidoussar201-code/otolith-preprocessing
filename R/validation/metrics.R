@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 score_predictions <- function(
   truth,
   predicted,

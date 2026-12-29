@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 read_xy <- function(path) {
   d <- utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE)
   if (!all(c("x", "y") %in% names(d))) {

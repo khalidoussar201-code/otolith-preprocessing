@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # ============================================================================
 # contour_extraction_parallel_v4_2_vertical.R
 # Robust, performance-oriented, and cross-platform parallel otolith contour

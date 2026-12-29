@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Exercise the Stage 2 loader without opening a folder chooser or reading images.
 local({
   extractor <- new.env(parent = globalenv())

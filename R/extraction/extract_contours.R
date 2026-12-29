@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Stage 2 supplies project_path in a private environment. Keep the extractor's
 # geometry functions separate from those used by the benchmark.
 modules <- c(

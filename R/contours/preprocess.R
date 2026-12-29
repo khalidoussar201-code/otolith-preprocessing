@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 clean_open_contour <- function(xy, tol = 1e-12) {
   xy <- as.matrix(xy[, 1:2, drop = FALSE])
   xy <- xy[apply(xy, 1L, function(z) all(is.finite(z))), , drop = FALSE]

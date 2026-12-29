@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Stage 2: run the audited extraction code on staged copies only.
 # Run from the opened .Rproj: source("scripts/02_extract_contours.R")
 if (!requireNamespace("EBImage", quietly = TRUE)) {

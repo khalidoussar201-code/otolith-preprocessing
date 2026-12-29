@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Stage 6: compare ShapeR-style contour smoothing iteration levels.
 # Run from the opened .Rproj after a successful primary run:
 #   source("scripts/06_assess_smoothing.R")

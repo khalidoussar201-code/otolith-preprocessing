@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 run_classification <- function(manifest, efd_wide, cfg, out_dirs) {
   meta <- manifest
   ids <- as.character(meta[[cfg$specimen_id_col]])

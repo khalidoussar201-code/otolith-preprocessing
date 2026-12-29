@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Exercise the public metadata contract and the extractor's exact filename convention.
 local({
   root <- getwd()

@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 build_specimen_results <- function(manifest, cfg, root, calibrated) {
   ids <- as.character(manifest[[cfg$specimen_id_col]])
   all_contours <- list()

@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 bio_parse_numeric <- function(x) {
   z <- trimws(as.character(x))
   z[z %in% c("", "NA", "N/A", "-1")] <- NA_character_

@@ -1,5 +1,7 @@
 # Contributing to the benchmark
 
+**Project authors** · Omar Ben Cherif and Khalid Oussar
+
 Use the [quick start](README.md#quick-start) to set up R. For changes to a scientific method or default threshold, open an issue describing the research question, the current behaviour and the expected effect on the comparison.
 
 ## Where changes belong

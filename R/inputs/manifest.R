@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 read_manifest <- function(path, cfg) {
   m <- utils::read.csv(
     path,

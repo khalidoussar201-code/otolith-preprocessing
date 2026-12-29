@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # -----------------------------------------------------------------------------
 # Contour normalization and morphometric descriptors
 # -----------------------------------------------------------------------------

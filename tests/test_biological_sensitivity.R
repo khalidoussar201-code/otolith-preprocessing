@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Software integration test only: artificial rows in a disposable temp directory.
 root <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
 source(file.path(root, "R", "load_benchmark.R"), local = FALSE)

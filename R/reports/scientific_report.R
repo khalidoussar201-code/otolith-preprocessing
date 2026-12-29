@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 write_scientific_report <- function(
   root,
   cfg,

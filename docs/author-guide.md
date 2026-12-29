@@ -1,5 +1,7 @@
 # Methods and reporting guide
 
+**Project authors** · Omar Ben Cherif and Khalid Oussar
+
 Use this guide to trace a reported result from the [reviewed manifest](../working/README.md) to the [output tables](../results/README.md). The [benchmark runner](../R/run_benchmark.R) defines the analysis order. The [module loader](../R/load_benchmark.R) lists the implementation files.
 
 ## Study design

@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 smooth_contour_once <- function(xy) {
   n <- nrow(xy)
   previous <- xy[c(n, seq_len(n - 1L)), , drop = FALSE]

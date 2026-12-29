@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # End-to-end software integration test. All generated specimens are synthetic and
 # kept in tempdir(); no synthetic outputs are written to the study-results folder.
 args <- commandArgs(trailingOnly = FALSE)

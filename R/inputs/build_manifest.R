@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Join reviewed specimen IDs to the exact filenames written by Stage 2.
 build_manifest <- function(root, cfg) {
   review_path <- file.path(root, cfg$manifest_review_path)

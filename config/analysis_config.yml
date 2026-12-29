@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Generic public configuration. All paths are relative to the project root.
 input_manifest: input/manifest.csv
 output_dir: results

@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Stage 3: connect reviewed metadata rows to extracted raw contour CSVs.
 # First edit working/manifest_review.csv and fill group_id from verified sampling IDs.
 # Run from the opened .Rproj: source("scripts/03_build_analysis_manifest.R")

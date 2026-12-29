@@ -1,5 +1,7 @@
 # Release checklist
 
+**Project authors** · Omar Ben Cherif and Khalid Oussar
+
 Use this checklist for each public software version. Record the release candidate's commit hash and the evidence for each check.
 
 ## Scientific review

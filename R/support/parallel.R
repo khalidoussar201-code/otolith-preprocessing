@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Shared parallel configuration and live progress helpers.
 # Windows-safe: future::multisession uses separate R sessions.
 

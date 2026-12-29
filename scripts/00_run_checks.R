@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 # Run in RStudio from the opened .Rproj:
 # source("scripts/00_run_checks.R")
 root <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)

@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 polygon_geometry <- function(xy) {
   x <- xy[, 1L]
   y <- xy[, 2L]

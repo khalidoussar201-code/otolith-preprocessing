@@ -1,3 +1,5 @@
+# Project authors: Omar Ben Cherif and Khalid Oussar
+
 write_contour_outputs <- function(out, dirs) {
   # Outputs: long contour coordinates, four per-condition exports, geometry QC, EFDs.
   write_csv(
