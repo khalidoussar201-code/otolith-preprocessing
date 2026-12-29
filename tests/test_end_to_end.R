@@ -179,6 +179,12 @@ local({
     any(grepl("already contains a completed experiment", second))
   )
 })
+reports <- list.files(file.path(tmp, "test_results"), pattern = "[.]md$",
+                      recursive = TRUE, full.names = TRUE)
+stopifnot(length(reports) >= 5L)
+for (report in reports) {
+  stopifnot(software_credit %in% readLines(report, encoding = "UTF-8"))
+}
 unlink(tmp, recursive = TRUE)
 cat(
   "PASS: synthetic end-to-end pipeline created all four conditions, descriptors, grouped folds, predictions, paired comparisons, and report; temporary fixture removed on exit.\n"

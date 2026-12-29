@@ -114,6 +114,12 @@ stopifnot(
     "independent_group_classification_change.csv"
   ))
 )
+reports <- list.files(file.path(tmp, "results"), pattern = "[.]md$",
+                      recursive = TRUE, full.names = TRUE)
+stopifnot(length(reports) >= 1L)
+for (report in reports) {
+  stopifnot(software_credit %in% readLines(report, encoding = "UTF-8"))
+}
 unlink(tmp, recursive = TRUE)
 cat(
   "PASS: synthetic biological sensitivity integration; matched grouped folds, EFD-only/full/ablation models and paired specimen/group changes. No study data used.\n"

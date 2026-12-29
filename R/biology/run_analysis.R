@@ -370,6 +370,8 @@ run_biological_sensitivity <- function(root, cfg) {
   notes <- c(
     "# Biological covariate sensitivity analysis",
     "",
+    software_credit,
+    "",
     "This optional stage compares EFD-only geographic classification with EFD plus biological metadata using the exact same group-aware outer folds saved by the primary experiment. It also fits leave-one-covariate-out ablations when enabled. Numeric imputation, missing-value handling, categorical encoding, and feature standardization are learned from training folds only.",
     "A positive paired score difference indicates incremental predictive association under these held-out groups. It is not a causal effect: age, size, sex, maturity, year, geography, and sampling practice can be confounded. Individual ablations are conditional on correlated covariates and may understate shared information.",
     "Specimen-level files show which OOF predictions changed, probability shifts for the true class, and correctness changes; group-level summaries aggregate related observations. Do not count repeated predictions or preprocessing variants as independent specimens.",

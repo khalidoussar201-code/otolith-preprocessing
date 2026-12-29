@@ -369,6 +369,8 @@ run_smoothing_analysis <- function(root) {
     c(
       "# ShapeR-style smoothing sensitivity analysis",
       "",
+      software_credit,
+      "",
       "This is a separate sensitivity analysis. The primary results were not modified.",
       "The filter is a circular weighted three-point moving average: 25% previous point, 50% current point, 25% next point, applied repeatedly to equal-perimeter-resampled contours.",
       paste0(

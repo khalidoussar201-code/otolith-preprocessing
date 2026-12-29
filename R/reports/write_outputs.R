@@ -96,6 +96,8 @@ write_interpretation_notes <- function(dirs) {
   # No source images or manual annotations are assumed.
   writeLines(
     c(
+      software_credit,
+      "",
       "No independent manually traced reference contours or masks were supplied.",
       "Contour overlays compare the baseline and smoothed contour geometry only; original-image overlays require source images.",
       "Review a stratified sample by population and image quality before making biological claims."
@@ -104,6 +106,8 @@ write_interpretation_notes <- function(dirs) {
   )
   writeLines(
     c(
+      software_credit,
+      "",
       "Biological-covariate models were not run automatically. Predefine whether they are predictive adjustment or conditional-association analyses, then add verified covariates and use the same group-aware folds.",
       "Alternative segmentation and point-density sensitivity analyses are not part of the primary four-condition factorial design."
     ),
@@ -111,6 +115,8 @@ write_interpretation_notes <- function(dirs) {
   )
   writeLines(
     c(
+      software_credit,
+      "",
       "Do not interpret a higher single-run balanced accuracy as scientific superiority.",
       "The paired group bootstrap is conditional on fitted OOF predictions; repeated-CV SD is shown separately.",
       "Intervals with fewer than 20 valid bootstrap draws are marked NA."

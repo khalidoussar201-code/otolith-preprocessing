@@ -38,6 +38,8 @@ write_scientific_report <- function(
   content <- c(
     "# Preprocessing experiment report",
     "",
+    software_credit,
+    "",
     "## A. Dataset and processing audit",
     "",
     sprintf(
