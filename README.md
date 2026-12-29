@@ -4,6 +4,8 @@
 [![R 4.1 or newer](https://img.shields.io/badge/R-4.1%2B-276DC3)](#installation)
 [![MIT license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
+**Authors** · Omar Ben Cherif and Khalid Oussar
+
 **How much do contour smoothing and scale removal change otolith classification?** This R workflow compares four representations of each otolith using the same specimens, Fourier resolution, classifier and held-out groups.
 
 | Contour treatment | Scale retained | Unit RMS radius |
@@ -113,7 +115,7 @@ Start with `results/scientific_report.md` and the [results dictionary](results/R
 
 Use [CITATION.cff](CITATION.cff) for software attribution. Include the exact release or commit used. The citation metadata for this repository lists the following software reference.
 
-> Ben Cherif, O. (2026). *Otolith Preprocessing Benchmark* (Version 0.1.0) [Computer software]. [GitHub repository](https://github.com/khalidoussar201-code/otholit-preprocising).
+> Ben Cherif, O., & Oussar, K. (2026). *Otolith Preprocessing Benchmark* (Version 0.1.0) [Computer software]. [GitHub repository](https://github.com/khalidoussar201-code/otholit-preprocising).
 
 Cite the dataset actually used in your analysis separately. The motivating dataset is listed below. Check its source record for terms of use.
 

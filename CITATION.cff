@@ -9,6 +9,8 @@ date-released: 2026-11-13
 authors:
   - family-names: "Ben Cherif"
     given-names: "Omar"
+  - family-names: "Oussar"
+    given-names: "Khalid"
 repository-code: "https://github.com/khalidoussar201-code/otholit-preprocising"
 keywords:
   - otolith morphometrics
