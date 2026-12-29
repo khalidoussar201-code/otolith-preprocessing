@@ -53,6 +53,6 @@ Inspect every `review` image and a sample of `accepted` images from each class. 
 
 ## Provenance
 
-This directory contains the modular version of the v4.2.2 parallel extractor by Omar Ben Cherif, distributed under its [MIT license](LICENSE). The original source is available at Git revision `d263690` under `otolith-preprocessing-benchmark/source_audit/repository/contour_extraction.R`. The [module test](../../tests/test_extraction_modules.R) checks loading and geometry without opening images. Validate segmentation separately on representative specimens.
+This directory contains the modular version of the v4.2.2 parallel extractor by Omar Ben Cherif and Khalid Oussar, distributed under its [MIT license](LICENSE). The original source is available at Git revision `d263690` under `otolith-preprocessing-benchmark/source_audit/repository/contour_extraction.R`. The [module test](../../tests/test_extraction_modules.R) checks loading and geometry without opening images. Validate segmentation separately on representative specimens.
 
 See the [benchmark references](../../README.md#references) for data and methods.
